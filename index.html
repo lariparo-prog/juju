@@ -262,8 +262,9 @@ const ICON={on:'<svg viewBox="0 0 24 24"><path d="M4 9.500h3.500L12 5.500v13l-4.
 function paint(){snd.innerHTML=on?ICON.on:ICON.off;snd.setAttribute('aria-label',on?'Desligar o som':'Ligar o som')}
 function note(t){let n=$('note');if(!n){n=document.createElement('div');n.id='note';document.body.appendChild(n)}n.textContent=t;n.classList.add('on');setTimeout(()=>n.classList.remove('on'),3200)}
 function startMusic(){snd.hidden=false;$('rst').hidden=false;bgm.volume=.6;on=true;paint();bgm.play().catch(()=>{on=false;paint()})}
-bgm.addEventListener('error',()=>{on=false;paint();snd.dataset.miss=1});
-snd.onclick=()=>{if(snd.dataset.miss){note('Sem música: falta o arquivo musica.mp3 na pasta do convite');return}on=!on;if(on)bgm.play().catch(()=>{});else bgm.pause();paint()};
+const NAMES=['musica.mp3','Musica.mp3','música.mp3','Música.mp3','musica.m4a','musica.MP3'];let ni=0;
+bgm.addEventListener('error',()=>{if(++ni<NAMES.length){bgm.src=NAMES[ni];bgm.load();if(on)bgm.play().catch(()=>{})}else{on=false;paint();snd.dataset.miss=1}});
+snd.onclick=()=>{if(snd.dataset.miss){delete snd.dataset.miss;ni=0;bgm.src=NAMES[0];bgm.load();on=true;paint();bgm.play().catch(()=>{});setTimeout(()=>{if(snd.dataset.miss)note('Não achei o arquivo musica.mp3 na pasta do convite')},1500);return}on=!on;if(on)bgm.play().catch(()=>{});else bgm.pause();paint()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(on&&!snd.hidden&&!snd.dataset.miss)bgm.play().catch(()=>{})});
 /* folhas do convite */
 const box=$('box'),sheet=$('sheet');
